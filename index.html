@@ -3,18 +3,24 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Barada - projects flowing from a single source. A collection of web projects by barada.dev">
   <title>barada.dev</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='45' r='30' fill='none' stroke='%237fbcd2' stroke-width='4'/><path d='M50,75 Q50,90 50,95' stroke='%237fbcd2' stroke-width='4' fill='none' stroke-linecap='round'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500&display=swap" rel="stylesheet">
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
 
     body {
-      background: #0a1628;
+      background: radial-gradient(ellipse at 50% 30%, #0f2035 0%, #0a1628 45%, #060e1a 100%);
       color: #e0e8f0;
-      font-family: 'Georgia', serif;
+      font-family: 'Cormorant Garamond', 'Georgia', serif;
       min-height: 100vh;
       overflow-x: hidden;
     }
 
+    /* Starfield background */
     .scene {
       position: relative;
       width: 100%;
@@ -24,109 +30,200 @@
       align-items: center;
     }
 
+    .scene::before {
+      content: '';
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background:
+        radial-gradient(1px 1px at 10% 20%, rgba(127,188,210,0.25), transparent),
+        radial-gradient(1px 1px at 25% 55%, rgba(127,188,210,0.2), transparent),
+        radial-gradient(1.2px 1.2px at 40% 15%, rgba(127,188,210,0.3), transparent),
+        radial-gradient(1px 1px at 55% 75%, rgba(127,188,210,0.15), transparent),
+        radial-gradient(1px 1px at 70% 35%, rgba(127,188,210,0.2), transparent),
+        radial-gradient(1.5px 1.5px at 85% 60%, rgba(127,188,210,0.25), transparent),
+        radial-gradient(1px 1px at 15% 85%, rgba(127,188,210,0.15), transparent),
+        radial-gradient(1px 1px at 92% 12%, rgba(127,188,210,0.2), transparent),
+        radial-gradient(1px 1px at 5% 45%, rgba(127,188,210,0.18), transparent),
+        radial-gradient(1.2px 1.2px at 60% 90%, rgba(127,188,210,0.22), transparent),
+        radial-gradient(1px 1px at 78% 82%, rgba(127,188,210,0.16), transparent),
+        radial-gradient(1px 1px at 33% 38%, rgba(127,188,210,0.14), transparent),
+        radial-gradient(1.3px 1.3px at 48% 48%, rgba(127,188,210,0.2), transparent),
+        radial-gradient(1px 1px at 88% 28%, rgba(127,188,210,0.18), transparent);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Vignette */
+    .scene::after {
+      content: '';
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: radial-gradient(ellipse at 50% 40%, transparent 40%, rgba(4,8,16,0.6) 100%);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Header */
     header {
       text-align: center;
       padding: 60px 20px 20px;
       z-index: 2;
+      animation: fadeInUp 1.2s ease-out both;
     }
 
     header h1 {
-      font-size: 2.8rem;
+      font-size: 3.2rem;
       font-weight: 300;
-      letter-spacing: 0.3em;
       color: #7fbcd2;
+      text-shadow: 0 0 30px rgba(127, 188, 210, 0.3), 0 0 60px rgba(127, 188, 210, 0.1);
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 0.4em;
+    }
+
+    header .english {
+      letter-spacing: 0.5em;
     }
 
     header .arabic {
-      font-size: 1.6rem;
-      color: #4a8ea8;
-      margin-top: 4px;
+      font-size: 3.6rem;
+      color: #6bb0cc;
       font-weight: 400;
+      letter-spacing: 0.3em;
+      text-shadow: 0 0 20px rgba(74, 142, 168, 0.2);
+      direction: rtl;
     }
 
     header .tagline {
-      font-size: 0.9rem;
-      color: #4a6a7a;
-      margin-top: 12px;
+      font-size: 1rem;
+      color: #7a9aaa;
+      margin-top: 14px;
       font-style: italic;
+      letter-spacing: 0.15em;
+      animation: fadeInUp 1.2s ease-out 0.4s both;
     }
 
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* SVG River Map */
     svg.river-map {
       width: 100%;
       max-width: 800px;
       height: auto;
       z-index: 2;
       margin-top: 20px;
+      animation: fadeInUp 1.5s ease-out 0.6s both;
     }
 
-    /* River paths */
-    .river-main {
-      fill: none;
-      stroke: #1a5276;
-      stroke-width: 6;
-      stroke-linecap: round;
+    /* River body — filled shape */
+    .river-body {
+      fill: url(#riverFill);
+      opacity: 0.9;
     }
 
-    .river-glow {
-      fill: none;
-      stroke: #7fbcd2;
-      stroke-width: 2;
-      stroke-linecap: round;
-      opacity: 0.6;
+    .river-body-glow {
+      fill: url(#riverFill);
+      opacity: 0.3;
+      filter: url(#glow);
     }
 
-    .tributary {
+    /* River surface highlights */
+    .river-highlight {
       fill: none;
-      stroke: #1a5276;
-      stroke-width: 3;
-      stroke-linecap: round;
-      stroke-dasharray: 0;
-      transition: stroke 0.3s, stroke-width 0.3s;
-    }
-
-    .tributary-glow {
-      fill: none;
-      stroke: #7fbcd2;
+      stroke: rgba(127, 210, 230, 0.15);
       stroke-width: 1.5;
       stroke-linecap: round;
+      stroke-dasharray: 12 20;
+      animation: riverFlow 3s linear infinite;
+    }
+
+    .river-highlight-2 {
+      fill: none;
+      stroke: rgba(127, 210, 230, 0.1);
+      stroke-width: 1;
+      stroke-linecap: round;
+      stroke-dasharray: 8 24;
+      animation: riverFlow 4s linear infinite;
+      animation-delay: 1.5s;
+    }
+
+    @keyframes riverFlow {
+      to { stroke-dashoffset: -96; }
+    }
+
+    /* Tributary bodies — filled shapes */
+    .tributary-body {
+      opacity: 0.85;
+      transition: opacity 0.4s ease;
+    }
+
+    .tributary-body-glow {
       opacity: 0;
-      transition: opacity 0.3s;
+      filter: url(#glow);
+      transition: opacity 0.4s ease;
     }
 
-    .project-group:hover .tributary {
-      stroke: #2a7a9e;
-      stroke-width: 4;
+    /* Tributary surface highlight */
+    .tributary-highlight {
+      fill: none;
+      stroke: rgba(127, 210, 230, 0.12);
+      stroke-width: 1;
+      stroke-linecap: round;
+      stroke-dasharray: 6 14;
+      animation: tributaryFlow 2.5s linear infinite;
     }
 
-    .project-group:hover .tributary-glow {
-      opacity: 0.8;
+    @keyframes tributaryFlow {
+      to { stroke-dashoffset: -60; }
     }
 
-    .project-group { cursor: pointer; }
+    .project-group {
+      cursor: pointer;
+    }
 
+    .project-group:hover .tributary-body {
+      opacity: 1;
+    }
+
+    .project-group:hover .tributary-body-glow {
+      opacity: 0.5;
+    }
+
+    /* Project labels */
     .project-label {
-      font-family: 'Georgia', serif;
-      font-size: 14px;
-      fill: #4a8ea8;
-      transition: fill 0.3s;
+      font-family: 'Cormorant Garamond', 'Georgia', serif;
+      font-size: 18px;
+      font-weight: 500;
+      fill: #8ecde5;
+      transition: fill 0.4s ease;
     }
 
     .project-group:hover .project-label {
-      fill: #7fbcd2;
+      fill: #c0e8f5;
     }
 
     .project-desc {
-      font-family: 'Georgia', serif;
-      font-size: 11px;
-      fill: #3a5a6a;
+      font-family: 'Cormorant Garamond', 'Georgia', serif;
+      font-size: 14px;
+      fill: #6a9ab0;
       font-style: italic;
+      transition: fill 0.4s ease;
     }
 
+    .project-group:hover .project-desc {
+      fill: #8ecde5;
+    }
+
+    /* Project dots */
     .project-dot {
       fill: #0a1628;
       stroke: #1a5276;
       stroke-width: 2;
-      transition: stroke 0.3s, fill 0.3s;
+      transition: stroke 0.4s ease, fill 0.4s ease;
     }
 
     .project-group:hover .project-dot {
@@ -134,47 +231,90 @@
       stroke: #7fbcd2;
     }
 
+    /* Pulse ring around project dots */
+    .project-pulse {
+      fill: none;
+      stroke: #7fbcd2;
+      stroke-width: 1;
+      opacity: 0;
+      animation: pulse 3s ease-out infinite;
+    }
+
+    @keyframes pulse {
+      0% { r: 6; opacity: 0.4; }
+      100% { r: 18; opacity: 0; }
+    }
+
+    /* Coming soon */
     .coming-soon .tributary {
       stroke-dasharray: 6 4;
       stroke: #12344a;
     }
-
-    .coming-soon .project-label {
-      fill: #2a4a5a;
-    }
-
-    .coming-soon .project-desc {
-      fill: #1e3a4a;
-    }
-
-    .coming-soon .project-dot {
-      stroke: #12344a;
-    }
-
+    .coming-soon .project-label { fill: #2a4a5a; }
+    .coming-soon .project-desc { fill: #1e3a4a; }
+    .coming-soon .project-dot { stroke: #12344a; }
+    .coming-soon .project-pulse { animation: none; opacity: 0; }
     .coming-soon { cursor: default; }
 
-    /* Water animation */
+    /* Water particles */
     .water-particle {
       fill: #7fbcd2;
       opacity: 0;
+      filter: url(#particleGlow);
       animation: flow linear infinite;
     }
 
     @keyframes flow {
       0% { opacity: 0; }
-      10% { opacity: 0.6; }
-      90% { opacity: 0.6; }
+      10% { opacity: 0.7; }
+      90% { opacity: 0.7; }
       100% { opacity: 0; }
     }
 
-    /* Subtle background texture */
+    /* Terrain contours */
     .terrain {
       fill: none;
       stroke: #0e1e33;
       stroke-width: 0.5;
       opacity: 0.5;
     }
+    .terrain-1 { animation: drift 22s ease-in-out infinite alternate; }
+    .terrain-2 { animation: drift 28s ease-in-out infinite alternate-reverse; }
+    .terrain-3 { animation: drift 25s ease-in-out infinite alternate; }
+    .terrain-4 { animation: drift 30s ease-in-out infinite alternate-reverse; }
+    .terrain-5 { animation: drift 20s ease-in-out infinite alternate; }
 
+    @keyframes drift {
+      from { transform: translateX(-8px); }
+      to { transform: translateX(8px); }
+    }
+
+    /* Staggered tributary entrance */
+    .trib-1 { animation: fadeInUp 1s ease-out 1.0s both; }
+    .trib-2 { animation: fadeInUp 1s ease-out 1.3s both; }
+    .trib-3 { animation: fadeInUp 1s ease-out 1.6s both; }
+    .trib-4 { animation: fadeInUp 1s ease-out 1.9s both; }
+
+    /* Ambient particles */
+    .ambient-particle {
+      position: absolute;
+      width: 2px;
+      height: 2px;
+      background: rgba(127, 188, 210, 0.15);
+      border-radius: 50%;
+      z-index: 1;
+      pointer-events: none;
+      animation: floatParticle linear infinite;
+    }
+
+    @keyframes floatParticle {
+      0% { transform: translateY(0) translateX(0); opacity: 0; }
+      10% { opacity: 0.3; }
+      90% { opacity: 0.3; }
+      100% { transform: translateY(-80px) translateX(30px); opacity: 0; }
+    }
+
+    /* Footer */
     footer {
       text-align: center;
       padding: 40px 20px 30px;
@@ -182,95 +322,336 @@
     }
 
     footer p {
-      font-size: 0.75rem;
-      color: #2a4a5a;
+      font-size: 1.1rem;
+      color: #4a7a8a;
+      letter-spacing: 0.2em;
+      padding-top: 16px;
+      border-top: 1px solid rgba(127, 188, 210, 0.08);
+      display: inline-block;
     }
 
     a { text-decoration: none; color: inherit; }
+
+    /* Cursor glow */
+    .cursor-glow {
+      position: fixed;
+      width: 300px;
+      height: 300px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(127,188,210,0.04) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+      transform: translate(-50%, -50%);
+      transition: opacity 0.3s ease;
+      opacity: 0;
+    }
+
+    /* Touch-friendly active states */
+    @media (hover: none) {
+      .project-group:active .tributary-body {
+        opacity: 1;
+      }
+      .project-group:active .tributary-body-glow {
+        opacity: 0.5;
+      }
+      .project-group:active .project-label {
+        fill: #9fd4e8;
+      }
+      .project-group:active .project-dot {
+        fill: #1a5276;
+        stroke: #7fbcd2;
+      }
+      .cursor-glow { display: none; }
+    }
+
+    /* Mobile */
+    @media (max-width: 600px) {
+      header { padding: 36px 16px 12px; }
+      header h1 { font-size: 1.8rem; }
+      header .english { letter-spacing: 0.25em; }
+      header .arabic { font-size: 2.2rem; }
+      header .tagline { font-size: 0.85rem; letter-spacing: 0.08em; }
+
+      svg.river-map {
+        margin-top: 8px;
+        /* Crop tighter — cut empty edges, center the river */
+        max-width: 100vw;
+        padding: 0 4px;
+      }
+
+      /* Bigger text and tap targets inside SVG */
+      .project-label { font-size: 24px; font-weight: 500; }
+      .project-desc { font-size: 18px; }
+      .project-dot { r: 9; stroke-width: 2.5; }
+      .project-pulse { animation: none; opacity: 0; }
+
+      /* Reduce ambient particles on mobile for perf */
+      .ambient-particle:nth-child(n+8) { display: none; }
+
+      footer { padding: 24px 16px 20px; }
+      footer p { font-size: 0.7rem; }
+    }
+
+    /* Small phones */
+    @media (max-width: 380px) {
+      header h1 { font-size: 1.5rem; }
+      header .english { letter-spacing: 0.2em; }
+      header .arabic { font-size: 1.8rem; }
+      header .tagline { font-size: 0.78rem; }
+      .project-label { font-size: 28px; }
+      .project-desc { font-size: 20px; }
+    }
   </style>
 </head>
 <body>
+  <div class="cursor-glow" id="cursorGlow"></div>
   <div class="scene">
     <header>
-      <h1>BARADA</h1>
-      <div class="arabic">بردى</div>
-      <div class="tagline">projects flowing from a single source</div>
+      <h1><span class="english">BARADA</span> <span class="arabic">بردى</span></h1>
     </header>
 
     <svg class="river-map" viewBox="0 0 800 520" xmlns="http://www.w3.org/2000/svg">
-      <!-- Terrain contour lines -->
-      <path class="terrain" d="M0,80 Q200,60 400,90 Q600,120 800,85" />
-      <path class="terrain" d="M0,160 Q200,180 400,150 Q600,130 800,170" />
-      <path class="terrain" d="M0,300 Q200,280 400,310 Q600,330 800,290" />
-      <path class="terrain" d="M0,400 Q200,420 400,390 Q600,370 800,410" />
-      <path class="terrain" d="M0,470 Q200,450 400,480 Q600,490 800,460" />
+      <defs>
+        <!-- Glow filter -->
+        <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+          <feGaussianBlur stdDeviation="6" result="blur" />
+          <feMerge>
+            <feMergeNode in="blur" />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
 
-      <!-- Main river -->
-      <path class="river-main" d="M400,30 C390,80 370,130 360,180 C350,230 380,280 370,330 C360,380 340,420 350,490" />
-      <path class="river-glow" d="M400,30 C390,80 370,130 360,180 C350,230 380,280 370,330 C360,380 340,420 350,490" />
+        <!-- Subtle particle glow -->
+        <filter id="particleGlow" x="-100%" y="-100%" width="300%" height="300%">
+          <feGaussianBlur stdDeviation="2" result="blur" />
+          <feMerge>
+            <feMergeNode in="blur" />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
+
+        <!-- River fill gradient -->
+        <linearGradient id="riverFill" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#2a8aaa" />
+          <stop offset="30%" stop-color="#1a6080" />
+          <stop offset="70%" stop-color="#144a68" />
+          <stop offset="100%" stop-color="#0e3a55" />
+        </linearGradient>
+
+        <!-- Tributary fills -->
+        <linearGradient id="tribFillR" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#1a6080" />
+          <stop offset="100%" stop-color="#0e3a55" />
+        </linearGradient>
+        <linearGradient id="tribFillL" x1="1" y1="0" x2="0" y2="0">
+          <stop offset="0%" stop-color="#1a6080" />
+          <stop offset="100%" stop-color="#0e3a55" />
+        </linearGradient>
+
+        <!-- Source glow -->
+        <radialGradient id="sourceGlow" cx="50%" cy="0%" r="35%">
+          <stop offset="0%" stop-color="rgba(127,188,210,0.15)" />
+          <stop offset="100%" stop-color="transparent" />
+        </radialGradient>
+      </defs>
+
+      <!-- Source glow -->
+      <ellipse cx="400" cy="30" rx="140" ry="90" fill="url(#sourceGlow)" />
+
+      <!-- Terrain contour lines -->
+      <path class="terrain terrain-1" d="M0,80 Q200,60 400,90 Q600,120 800,85" />
+      <path class="terrain terrain-2" d="M0,160 Q200,180 400,150 Q600,130 800,170" />
+      <path class="terrain terrain-3" d="M0,300 Q200,280 400,310 Q600,330 800,290" />
+      <path class="terrain terrain-4" d="M0,400 Q200,420 400,390 Q600,370 800,410" />
+      <path class="terrain terrain-5" d="M0,470 Q200,450 400,480 Q600,490 800,460" />
+
+      <!-- Main river — filled organic shape, narrow at source, widening downstream -->
+      <!-- Outer glow layer -->
+      <path class="river-body-glow" d="
+        M395,28 C393,40 390,60 386,80 C382,100 378,120 374,140
+        C370,160 366,175 362,190 C358,210 355,225 352,245
+        C350,260 352,275 356,290 C360,305 365,315 368,330
+        C370,345 368,360 364,375 C360,390 355,405 350,420
+        C346,435 344,450 344,465 C344,475 346,485 348,498
+        L358,498 C358,485 358,475 358,465
+        C358,450 360,435 364,420 C368,405 372,390 376,375
+        C380,360 382,345 380,330 C378,315 374,305 370,290
+        C366,275 364,260 366,245 C368,225 371,210 375,190
+        C379,175 383,160 387,140 C391,120 395,100 399,80
+        C403,60 405,40 407,28 Z" />
+
+      <!-- Main river body -->
+      <path class="river-body" d="
+        M397,28 C395,40 392,60 389,80 C386,100 382,120 378,140
+        C374,160 370,175 366,190 C362,210 359,225 356,245
+        C354,260 355,275 358,290 C362,305 366,315 369,330
+        C372,345 370,360 367,375 C363,390 358,405 354,420
+        C350,435 348,450 348,465 C348,475 349,485 350,495
+        L356,495 C356,485 356,475 356,465
+        C356,450 358,435 362,420 C366,405 370,390 374,375
+        C378,360 380,345 378,330 C376,315 372,305 368,290
+        C364,275 363,260 364,245 C366,225 369,210 373,190
+        C377,175 381,160 385,140 C389,120 393,100 397,80
+        C401,60 403,40 405,28 Z" />
+
+      <!-- River surface highlights — follow the center line -->
+      <path class="river-highlight" d="M400,30 C392,80 375,130 367,180 C358,230 370,280 364,330 C358,380 348,420 352,490" />
+      <path class="river-highlight-2" d="M402,35 C396,85 380,135 372,185 C364,235 374,280 368,335 C362,385 352,425 354,490" />
 
       <!-- Water particles on main river -->
-      <circle class="water-particle" r="2" style="animation-duration:4s;animation-delay:0s">
-        <animateMotion dur="4s" repeatCount="indefinite" path="M400,30 C390,80 370,130 360,180 C350,230 380,280 370,330 C360,380 340,420 350,490" />
+      <circle class="water-particle" r="2.5" style="animation-duration:4s;animation-delay:0s">
+        <animateMotion dur="4s" repeatCount="indefinite" path="M400,30 C392,80 375,130 367,180 C358,230 370,280 364,330 C358,380 348,420 352,490" />
       </circle>
-      <circle class="water-particle" r="1.5" style="animation-duration:5s;animation-delay:1.5s">
-        <animateMotion dur="5s" repeatCount="indefinite" path="M400,30 C390,80 370,130 360,180 C350,230 380,280 370,330 C360,380 340,420 350,490" />
+      <circle class="water-particle" r="2" style="animation-duration:5s;animation-delay:1.2s">
+        <animateMotion dur="5s" repeatCount="indefinite" path="M401,32 C394,82 378,132 370,182 C362,232 372,280 366,332 C360,382 350,422 353,492" />
       </circle>
-      <circle class="water-particle" r="1.8" style="animation-duration:4.5s;animation-delay:3s">
-        <animateMotion dur="4.5s" repeatCount="indefinite" path="M400,30 C390,80 370,130 360,180 C350,230 380,280 370,330 C360,380 340,420 350,490" />
+      <circle class="water-particle" r="2.2" style="animation-duration:4.5s;animation-delay:2.5s">
+        <animateMotion dur="4.5s" repeatCount="indefinite" path="M399,30 C390,78 373,128 365,178 C356,228 368,278 362,328 C356,378 346,418 350,488" />
+      </circle>
+      <circle class="water-particle" r="2.8" style="animation-duration:5.5s;animation-delay:0.8s">
+        <animateMotion dur="5.5s" repeatCount="indefinite" path="M400,30 C392,80 375,130 367,180 C358,230 370,280 364,330 C358,380 348,420 352,490" />
+      </circle>
+      <circle class="water-particle" r="1.5" style="animation-duration:3.8s;animation-delay:3.2s">
+        <animateMotion dur="3.8s" repeatCount="indefinite" path="M401,34 C395,84 379,134 371,184 C363,234 373,282 367,334 C361,384 351,424 354,492" />
+      </circle>
+      <circle class="water-particle" r="2" style="animation-duration:6s;animation-delay:1.8s">
+        <animateMotion dur="6s" repeatCount="indefinite" path="M399,28 C391,78 374,128 366,178 C357,228 369,278 363,328 C357,378 347,418 351,488" />
       </circle>
 
-      <!-- Tributary 1: SoupTrader (right, active) -->
+      <!-- Tributary 1: SoupTrader (right) — wide at river, tapering to endpoint -->
       <a href="https://trade.barada.dev" target="_blank">
-        <g class="project-group">
-          <path class="tributary" d="M375,120 C420,110 480,100 560,95" />
-          <path class="tributary-glow" d="M375,120 C420,110 480,100 560,95" />
-          <circle class="project-dot" cx="560" cy="95" r="6" />
-          <text class="project-label" x="580" y="92">SoupTrader</text>
-          <text class="project-desc" x="580" y="108">trading dashboard</text>
+        <g class="project-group trib-1">
+          <!-- Tributary glow -->
+          <path class="tributary-body-glow" fill="url(#tribFillR)" d="
+            M374,114 C418,104 478,94 558,90
+            L558,100
+            C478,106 420,116 376,126 Z" />
+          <!-- Tributary body -->
+          <path class="tributary-body" fill="url(#tribFillR)" d="
+            M375,116 C419,106 479,96 558,92
+            L558,98
+            C479,104 419,114 375,124 Z" />
+          <path class="tributary-highlight" d="M375,120 C420,110 480,100 558,95" />
+          <rect x="545" y="72" width="140" height="50" fill="transparent" rx="8" />
+          <circle class="project-pulse" cx="558" cy="95" r="6" style="animation-delay:0s" />
+          <circle class="project-dot" cx="558" cy="95" r="7" />
+          <text class="project-label" x="578" y="92">SoupTrader</text>
+          <text class="project-desc" x="578" y="108">trading dashboard</text>
+          <circle class="water-particle" r="1.5" style="animation-duration:3s;animation-delay:0.5s">
+            <animateMotion dur="3s" repeatCount="indefinite" path="M375,120 C420,110 480,100 558,95" />
+          </circle>
         </g>
       </a>
 
-      <!-- Tributary 2: Nahw (left, active) -->
+      <!-- Tributary 2: Nahw (left) — wide at river, tapering to endpoint -->
       <a href="https://nahw.barada.dev" target="_blank">
-        <g class="project-group">
-          <path class="tributary" d="M365,200 C320,195 260,200 180,210" />
-          <path class="tributary-glow" d="M365,200 C320,195 260,200 180,210" />
-          <circle class="project-dot" cx="180" cy="210" r="6" />
+        <g class="project-group trib-2">
+          <path class="tributary-body-glow" fill="url(#tribFillL)" d="
+            M366,194 C320,189 260,194 182,204
+            L182,216
+            C260,208 322,201 366,206 Z" />
+          <path class="tributary-body" fill="url(#tribFillL)" d="
+            M365,196 C321,191 261,196 182,206
+            L182,214
+            C261,206 321,199 365,204 Z" />
+          <path class="tributary-highlight" d="M365,200 C320,195 260,200 182,210" />
+          <rect x="75" y="187" width="120" height="50" fill="transparent" rx="8" />
+          <circle class="project-pulse" cx="182" cy="210" r="6" style="animation-delay:0.8s" />
+          <circle class="project-dot" cx="182" cy="210" r="7" />
           <text class="project-label" x="90" y="207">Nahw</text>
           <text class="project-desc" x="90" y="223">arabic grammar</text>
+          <circle class="water-particle" r="1.5" style="animation-duration:3.2s;animation-delay:1.5s">
+            <animateMotion dur="3.2s" repeatCount="indefinite" path="M365,200 C320,195 260,200 182,210" />
+          </circle>
         </g>
       </a>
 
-      <!-- Tributary 3: Coolify (right, active) -->
+      <!-- Tributary 3: Coolify (right) — wide at river, tapering to endpoint -->
       <a href="https://coolify.barada.dev" target="_blank">
-        <g class="project-group">
-          <path class="tributary" d="M372,280 C420,270 490,275 580,260" />
-          <path class="tributary-glow" d="M372,280 C420,270 490,275 580,260" />
-          <circle class="project-dot" cx="580" cy="260" r="6" />
-          <text class="project-label" x="600" y="257">Coolify</text>
-          <text class="project-desc" x="600" y="273">deployment platform</text>
+        <g class="project-group trib-3">
+          <path class="tributary-body-glow" fill="url(#tribFillR)" d="
+            M371,274 C418,264 488,269 578,254
+            L578,266
+            C488,281 420,276 373,286 Z" />
+          <path class="tributary-body" fill="url(#tribFillR)" d="
+            M372,276 C419,266 489,271 578,256
+            L578,264
+            C489,279 419,274 372,284 Z" />
+          <path class="tributary-highlight" d="M372,280 C420,270 490,275 578,260" />
+          <rect x="565" y="237" width="150" height="50" fill="transparent" rx="8" />
+          <circle class="project-pulse" cx="578" cy="260" r="6" style="animation-delay:1.6s" />
+          <circle class="project-dot" cx="578" cy="260" r="7" />
+          <text class="project-label" x="598" y="257">Coolify</text>
+          <text class="project-desc" x="598" y="273">deployment platform</text>
+          <circle class="water-particle" r="1.5" style="animation-duration:3.5s;animation-delay:2.2s">
+            <animateMotion dur="3.5s" repeatCount="indefinite" path="M372,280 C420,270 490,275 578,260" />
+          </circle>
         </g>
       </a>
 
-      <!-- Tributary 4: SoccerSignup (left, active) -->
+      <!-- Tributary 4: SoccerSignup (left) — wide at river, tapering to endpoint -->
       <a href="https://soccer.barada.dev" target="_blank">
-        <g class="project-group">
-          <path class="tributary" d="M358,370 C310,365 250,375 170,380" />
-          <path class="tributary-glow" d="M358,370 C310,365 250,375 170,380" />
-          <circle class="project-dot" cx="170" cy="380" r="6" />
+        <g class="project-group trib-4">
+          <path class="tributary-body-glow" fill="url(#tribFillL)" d="
+            M359,364 C310,359 250,369 172,374
+            L172,386
+            C250,383 312,371 359,376 Z" />
+          <path class="tributary-body" fill="url(#tribFillL)" d="
+            M358,366 C311,361 251,371 172,376
+            L172,384
+            C251,381 311,369 358,374 Z" />
+          <path class="tributary-highlight" d="M358,370 C310,365 250,375 172,380" />
+          <rect x="65" y="357" width="150" height="50" fill="transparent" rx="8" />
+          <circle class="project-pulse" cx="172" cy="380" r="6" style="animation-delay:2.4s" />
+          <circle class="project-dot" cx="172" cy="380" r="7" />
           <text class="project-label" x="80" y="377">SoccerSignup</text>
           <text class="project-desc" x="80" y="393">soccer signups</text>
+          <circle class="water-particle" r="1.5" style="animation-duration:3.3s;animation-delay:0.3s">
+            <animateMotion dur="3.3s" repeatCount="indefinite" path="M358,370 C310,365 250,375 172,380" />
+          </circle>
         </g>
       </a>
 
       <!-- Source label -->
-      <text x="415" y="25" font-family="Georgia" font-size="10" fill="#2a4a5a" font-style="italic">source</text>
     </svg>
+
+    <!-- Ambient floating particles -->
+    <div class="ambient-particle" style="left:8%;top:25%;width:2px;height:2px;animation-duration:18s;animation-delay:0s"></div>
+    <div class="ambient-particle" style="left:15%;top:60%;width:1.5px;height:1.5px;animation-duration:22s;animation-delay:3s"></div>
+    <div class="ambient-particle" style="left:25%;top:40%;width:2px;height:2px;animation-duration:16s;animation-delay:7s"></div>
+    <div class="ambient-particle" style="left:35%;top:80%;width:1px;height:1px;animation-duration:20s;animation-delay:2s"></div>
+    <div class="ambient-particle" style="left:50%;top:15%;width:2.5px;height:2.5px;animation-duration:24s;animation-delay:5s"></div>
+    <div class="ambient-particle" style="left:62%;top:55%;width:1.5px;height:1.5px;animation-duration:19s;animation-delay:8s"></div>
+    <div class="ambient-particle" style="left:72%;top:35%;width:2px;height:2px;animation-duration:21s;animation-delay:1s"></div>
+    <div class="ambient-particle" style="left:80%;top:70%;width:1px;height:1px;animation-duration:17s;animation-delay:4s"></div>
+    <div class="ambient-particle" style="left:88%;top:20%;width:1.5px;height:1.5px;animation-duration:23s;animation-delay:6s"></div>
+    <div class="ambient-particle" style="left:45%;top:90%;width:2px;height:2px;animation-duration:15s;animation-delay:9s"></div>
+    <div class="ambient-particle" style="left:20%;top:10%;width:1px;height:1px;animation-duration:25s;animation-delay:11s"></div>
+    <div class="ambient-particle" style="left:92%;top:45%;width:1.5px;height:1.5px;animation-duration:20s;animation-delay:13s"></div>
 
     <footer>
       <p>barada.dev</p>
     </footer>
   </div>
+
+  <script>
+    // Cursor-proximity glow
+    const glow = document.getElementById('cursorGlow');
+    let glowVisible = false;
+
+    document.addEventListener('mousemove', (e) => {
+      if (!glowVisible) {
+        glow.style.opacity = '1';
+        glowVisible = true;
+      }
+      glow.style.left = e.clientX + 'px';
+      glow.style.top = e.clientY + 'px';
+    });
+
+    document.addEventListener('mouseleave', () => {
+      glow.style.opacity = '0';
+      glowVisible = false;
+    });
+  </script>
 </body>
 </html>
