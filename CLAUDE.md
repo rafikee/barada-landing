@@ -36,11 +36,8 @@ load past 20 and drop SSH.
 | Health check | on, `GET /` expecting 200 |
 | Server | `baradapi` (Pi 5) |
 
-The old source-build app `b85nyfbvwxtk4phs7xllfrs9` (named `barada-landing`) is stopped and
-kept for rollback. It still has `https://barada.dev` on it as well, which is why the new
-app's domain had to be set with `force_domain_override=true`. If a container named with the
-old UUID is ever running, something re-triggered the old app, and it will be fighting this
-one for host port 8888.
+The old source-build app `b85nyfbvwxtk4phs7xllfrs9` was deleted on 2026-12-01, along with
+its image on the Pi. GitHub Actions is the only thing that deploys this app.
 
 ## When a deploy doesn't take
 
